@@ -1,0 +1,1 @@
+Preserve parentheses in expressions such as ``await(fetch())`` when converting asynchronous code to synchronous code.
