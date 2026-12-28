@@ -49,6 +49,19 @@ def test_unasync(tmpdir, source_file):
         assert unasynced_code == truth
 
 
+def test_await_without_whitespace(tmp_path):
+    source = tmp_path / "async"
+    source.mkdir()
+    target = tmp_path / "sync"
+    module = source / "example.py"
+    module.write_text("async def f():\n    return await(fetch())\n")
+    rule = unasync.Rule(str(source), str(target))
+
+    unasync.unasync_files([str(module)], [rule])
+
+    assert (target / "example.py").read_text() == "def f():\n    return (fetch())\n"
+
+
 def test_unasync_files(tmpdir):
     """Test the unasync_files API, not tied by a Rule or to setuptools."""
     unasync.unasync_files(

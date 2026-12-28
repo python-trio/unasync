@@ -80,16 +80,17 @@ class Rule:
         return in_file_path.replace(self.fromdir, self.todir)
 
     def _unasync_tokens(self, tokens):
-        skip_next = False
-        for i, token in enumerate(tokens):
-            if skip_next:
-                skip_next = False
-                continue
+        skip_whitespace = False
+        for token in tokens:
+            if skip_whitespace:
+                skip_whitespace = False
+                if token.name == "UNIMPORTANT_WS":
+                    continue
 
             if token.src in ["async", "await"]:
                 # When removing async or await, we want to skip the following whitespace
                 # so that `print(await stuff)` becomes `print(stuff)` and not `print( stuff)`
-                skip_next = True
+                skip_whitespace = True
             else:
                 if token.name == "NAME":
                     token = token._replace(src=self.unasync_name(token.src))
