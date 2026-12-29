@@ -90,18 +90,28 @@ customized :code:`unasync.Rule` instances to :code:`unasync.cmdclass_build_py()`
 Usage outside of setuptools
 ---------------------------
 
-You can also use unasync without setuptools, to run unasync on tests, for example.
+To convert a test suite without building a package, run this script from
+the directory containing ``tests/``. Pass file names as strings to
+``unasync_files``. The rule below maps ``tests/client/test_api.py`` to
+``tests_sync/client/test_api.py`` and replaces the name ``ahip`` with ``hip``.
 
 .. code-block:: python
 
+    from pathlib import Path
+
     import unasync
 
+    files = [str(path) for path in Path("tests").rglob("*.py")]
     unasync.unasync_files(
-        [file1, file2, ...],
+        files,
         rules=[
             unasync.Rule("tests/", "tests_sync/", additional_replacements={"ahip": "hip"}),
-        ]
+        ],
     )
+
+Use ``"tests/"`` for these relative paths. A leading slash in
+``"/tests/"`` would still match the directory name, but the literal path
+replacement would fail and the converted code would overwrite the input file.
 
 
 .. toctree::
